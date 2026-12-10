@@ -28,7 +28,6 @@ final class ValueObjectsTest extends TestCase
 
     public function testCnpjAlfanumericoAceito(): void
     {
-        // NT 009/2026 — charset [0-9A-Z], 14 posições (sem DV clássico)
         $cnpj = Cnpj::criar('12ABC34501DE35');
 
         self::assertTrue($cnpj->isAlfanumerico());
@@ -39,6 +38,12 @@ final class ValueObjectsTest extends TestCase
     {
         $this->expectException(InvalidValueException::class);
         Cnpj::criar('12abc34501de3#');
+    }
+
+    public function testCnpjAlfanumericoDvInvalido(): void
+    {
+        $this->expectException(InvalidValueException::class);
+        Cnpj::criar('12ABC34501DE36');
     }
 
     public function testCpfValidoEInvalido(): void

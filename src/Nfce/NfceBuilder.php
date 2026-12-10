@@ -81,7 +81,7 @@ final class NfceBuilder extends NfeBuilder
 
         foreach ($this->itens as $i => $item) {
             if ($item->tributos?->ipi !== null) {
-                $erros["itens[{$i}].impostosV2.ipi"][] = 'NFC-e não admite IPI (R-NFC004).';
+                $erros["itens[{$i}].impostos.ipi"][] = 'NFC-e não admite IPI (R-NFC004).';
             }
         }
 

@@ -148,9 +148,9 @@ final class NfseBuilder
         if ($this->tomador === null) {
             $erros['tomador'][] = 'NFS-e exige tomador.';
         } else {
-            $digitos = preg_replace('/\D/', '', $this->tomador->cnpjCpf()) ?? '';
+            $digitos = preg_replace('/[^0-9A-Za-z]/', '', $this->tomador->cnpjCpf()) ?? '';
             if (! in_array(strlen($digitos), [11, 14], true)) {
-                $erros['tomador.cnpjCpf'][] = 'CNPJ/CPF do tomador inválido (esperado 11 ou 14 dígitos).';
+                $erros['tomador.cnpjCpf'][] = 'CNPJ/CPF do tomador inválido (esperado 11 ou 14 caracteres).';
             }
             $endereco = $this->tomador->endereco;
             if ($endereco !== null) {

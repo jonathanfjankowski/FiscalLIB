@@ -57,15 +57,6 @@ final class ResolvedorAliquotas
         'SP' => '2.00', 'TO' => '2.00',
     ];
 
-    /**
-     * Ano => alíquotas IBS/CBS definidas em lei (LC 214/2025 art. 348 — fase-teste 2026, informativas).
-     * IBS 0,1% vai integralmente para a UF: a SEFAZ rejeita a divisão 0,05/0,05
-     * com 1026 (alíquota do IBS da UF inválida).
-     */
-    private const IBS_CBS = [
-        2026 => ['cbs' => '0.90', 'ibsUf' => '0.10', 'ibsMun' => '0.00'],
-    ];
-
     /** @var array<string, string> */
     private array $internasOverride = [];
 
@@ -149,29 +140,5 @@ final class ResolvedorAliquotas
         }
 
         return self::FCP[$uf->value] ?? null;
-    }
-
-    /**
-     * Alíquotas IBS/CBS de referência por ano de competência.
-     * A lib embute apenas a fase-teste de 2026 (informativa, LC 214/2025);
-     * para outros anos forneça as alíquotas via ERP.
-     *
-     * @throws ValidationException ano sem alíquotas definidas em lei
-     */
-    public function aliquotasIbsCbs(int $ano): AliquotasIbsCbs
-    {
-        $tabela = self::IBS_CBS[$ano] ?? null;
-        if ($tabela === null) {
-            throw new ValidationException(
-                "Sem alíquotas IBS/CBS embutidas para {$ano} — a lib embute apenas a fase-teste de 2026 "
-                .'(LC 214/2025 art. 348). Forneça as alíquotas do exercício via ERP.'
-            );
-        }
-
-        return new AliquotasIbsCbs(
-            aliquotaCbs: $tabela['cbs'],
-            aliquotaIbsEstadual: $tabela['ibsUf'],
-            aliquotaIbsMunicipal: $tabela['ibsMun'],
-        );
     }
 }

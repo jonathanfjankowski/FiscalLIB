@@ -332,7 +332,7 @@ class NfeBuilder
                 ? self::IBSCBS_OBRIGATORIO_SIMPLES_DESDE
                 : self::IBSCBS_OBRIGATORIO_REGIME_NORMAL_DESDE;
             if (strcmp($hoje, $prazo) >= 0) {
-                $erros["itens[{$i}].impostosV2.ibsCbs"][] =
+                $erros["itens[{$i}].impostos.ibsCbs"][] =
                     "Grupo IBS/CBS obrigatório desde {$prazo} (cronograma LC 214/2025).";
             }
         }

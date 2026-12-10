@@ -172,6 +172,15 @@ final class MapeadorDocumento
             if ($documento->ibsCbs->codigoCreditoPresumido !== null) {
                 $ibscbs['gibbsCbs']['codigoCreditoPresumido'] = $documento->ibsCbs->codigoCreditoPresumido;
             }
+            if ($documento->ibsCbs->gTribSN !== null) {
+                $ibscbs['gTribSN'] = $documento->ibsCbs->gTribSN;
+            }
+            if ($documento->ibsCbs->valorAjusteBc !== null) {
+                $ibscbs['gibbsCbs']['vAjusteBC'] = self::num($documento->ibsCbs->valorAjusteBc);
+            }
+            if ($documento->ibsCbs->gIbsCbsAjuste !== null) {
+                $ibscbs['gibbsCbs']['gIBSCBSAjuste'] = self::numerificar($documento->ibsCbs->gIbsCbsAjuste);
+            }
             $request['ibscbs'] = $ibscbs;
         }
 
@@ -209,9 +218,9 @@ final class MapeadorDocumento
             $dados['valorDesconto'] = self::num($item->valorDesconto);
         }
 
-        $impostosV2 = $item->tributos?->paraArray();
-        if ($impostosV2 !== null && $impostosV2 !== []) {
-            $dados['impostosV2'] = self::numerificar($impostosV2);
+        $impostos = $item->tributos?->paraArray();
+        if ($impostos !== null && $impostos !== []) {
+            $dados['impostos'] = self::numerificar($impostos);
         }
 
         if ($item->dis !== []) {

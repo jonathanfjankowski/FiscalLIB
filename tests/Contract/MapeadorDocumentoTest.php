@@ -103,7 +103,7 @@ final class MapeadorDocumentoTest extends TestCase
                 'unidade' => 'UN',
                 'ncm' => '12345678',
                 'cfop' => '5102',
-                'impostosV2' => [
+                'impostos' => [
                     'icms' => [
                         'origem' => 0,
                         'cst' => '10',
@@ -377,9 +377,9 @@ final class MapeadorDocumentoTest extends TestCase
             ]],
         ], $payload['transporte']);
 
-        self::assertSame(18, $payload['itens'][0]['impostosV2']['icms']['valorDesonerado']);
-        self::assertSame('9', $payload['itens'][0]['impostosV2']['icms']['motivoDesoneracao']);
-        self::assertSame('RBC1234567', $payload['itens'][0]['impostosV2']['icms']['codigoBeneficioFiscal']);
+        self::assertSame(18, $payload['itens'][0]['impostos']['icms']['valorDesonerado']);
+        self::assertSame('9', $payload['itens'][0]['impostos']['icms']['motivoDesoneracao']);
+        self::assertSame('RBC1234567', $payload['itens'][0]['impostos']['icms']['codigoBeneficioFiscal']);
         // 100 bruto − 18 desonerado = 82 (desoneração ativa a fórmula v2)
         self::assertSame(82, $payload['totais']['valorNota']);
         self::assertSame(18, $payload['totais']['valorDesonerado']);
@@ -444,10 +444,10 @@ final class MapeadorDocumentoTest extends TestCase
         self::assertSame('01', $payload['pagamento'][0]['bandeira']);
         self::assertSame('AUT98765', $payload['pagamento'][0]['autorizacao']);
         self::assertSame('11444777000161', $payload['pagamento'][0]['cnpjCredenciadora']);
-        self::assertSame(50, $payload['itens'][0]['impostosV2']['icms']['percentualBcOperacao']);
-        self::assertSame('SP', $payload['itens'][0]['impostosV2']['icms']['ufSt']);
-        self::assertSame(15, $payload['itens'][0]['impostosV2']['ii']['valorIi']);
-        self::assertSame(2, $payload['itens'][0]['impostosV2']['ii']['valorIof']);
+        self::assertSame(50, $payload['itens'][0]['impostos']['icms']['percentualBcOperacao']);
+        self::assertSame('SP', $payload['itens'][0]['impostos']['icms']['ufSt']);
+        self::assertSame(15, $payload['itens'][0]['impostos']['ii']['valorIi']);
+        self::assertSame(2, $payload['itens'][0]['impostos']['ii']['valorIof']);
         self::assertSame('2600000001', $payload['itens'][0]['dis'][0]['numeroDi']);
         self::assertSame(5.5, $payload['itens'][0]['dis'][0]['valorAfrmm']);
         self::assertSame('FAB001', $payload['itens'][0]['dis'][0]['adicoes'][0]['codigoFabricante']);
