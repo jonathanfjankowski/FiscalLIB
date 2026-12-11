@@ -140,6 +140,39 @@ final class NfseBuilder
 
     public function build(): NfseDocumento
     {
+        $erros = $this->validar();
+
+        if ($erros !== []) {
+            throw new ValidationException('DPS inválida.', $erros);
+        }
+
+
+        \assert($this->tomador !== null && $this->servico !== null && $this->tributos !== null);
+
+        return new NfseDocumento(
+            ambiente: $this->ambiente,
+            serie: $this->serie,
+            tomador: $this->tomador,
+            servico: $this->servico,
+            tributos: $this->tributos,
+            ibsCbs: $this->ibsCbs,
+            dataCompetencia: $this->dataCompetencia,
+            tipoEmissor: $this->tipoEmissor,
+            codigoMunicipioEmissor: $this->codigoMunicipioEmissor,
+            prestador: $this->prestador,
+            informacoesComplementares: $this->informacoesComplementares,
+            codigoPaisResultado: $this->codigoPaisResultado,
+            regimeApuracaoIbsCbsSn: $this->regimeApuracaoSn,
+        );
+    }
+
+    /**
+     * Regras de validação da DPS antes da emissão.
+     *
+     * @return array<string, list<string>>
+     */
+    private function validar(): array
+    {
         $erros = [];
 
         if ($this->serie < 1 || $this->serie > 99999) {
@@ -231,26 +264,7 @@ final class NfseBuilder
             }
         }
 
-        if ($erros !== []) {
-            throw new ValidationException('DPS inválida.', $erros);
-        }
 
-        \assert($this->tomador !== null && $this->servico !== null && $this->tributos !== null);
-
-        return new NfseDocumento(
-            ambiente: $this->ambiente,
-            serie: $this->serie,
-            tomador: $this->tomador,
-            servico: $this->servico,
-            tributos: $this->tributos,
-            ibsCbs: $this->ibsCbs,
-            dataCompetencia: $this->dataCompetencia,
-            tipoEmissor: $this->tipoEmissor,
-            codigoMunicipioEmissor: $this->codigoMunicipioEmissor,
-            prestador: $this->prestador,
-            informacoesComplementares: $this->informacoesComplementares,
-            codigoPaisResultado: $this->codigoPaisResultado,
-            regimeApuracaoIbsCbsSn: $this->regimeApuracaoSn,
-        );
+        return $erros;
     }
 }
