@@ -181,6 +181,9 @@ final class MapeadorDocumento
             if ($documento->ibsCbs->gIbsCbsAjuste !== null) {
                 $ibscbs['gibbsCbs']['gIBSCBSAjuste'] = self::numerificar($documento->ibsCbs->gIbsCbsAjuste);
             }
+            if ($documento->ibsCbs->imovel !== null) {
+                $ibscbs['imovel'] = self::numerificar($documento->ibsCbs->imovel);
+            }
             $request['ibscbs'] = $ibscbs;
         }
 

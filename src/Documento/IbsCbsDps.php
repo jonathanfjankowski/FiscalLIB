@@ -27,6 +27,7 @@ final class IbsCbsDps
         public readonly ?array $gTribSN = null,          // NT 009 — Simples Nacional
         public readonly ?string $valorAjusteBc = null,   // vAjusteBC (NT 009)
         public readonly ?array $gIbsCbsAjuste = null,    // gIBSCBSAjuste (NT 009)
+        public readonly ?array $imovel = null,          // grupo imóvel (locação/imobiliária)
     ) {
     }
 }
