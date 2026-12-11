@@ -45,7 +45,7 @@ final class CalculadoraRfbClient
      */
     public function calcularSimplesNacional(array $operacao): array
     {
-        return $this->post('/api/calculadora/simples-nacional', $operacao);
+        return $this->post('/api/calculadora/observabilidade/simples-nacional', $operacao);
     }
 
     /**

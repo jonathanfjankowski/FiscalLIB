@@ -39,7 +39,7 @@ final class CalculadoraRfbClientTest extends TestCase
         $res = $client->calcularSimplesNacional(['ncm' => '84713012', 'valor' => 100.0]);
 
         self::assertSame('POST', $capturado['method']);
-        self::assertSame('http://calculadora-rtc:8080/api/calculadora/simples-nacional', $capturado['uri']);
+        self::assertSame('http://calculadora-rtc:8080/api/calculadora/observabilidade/simples-nacional', $capturado['uri']);
         self::assertSame(0.90, $res['cbs']['valor']);
     }
 
