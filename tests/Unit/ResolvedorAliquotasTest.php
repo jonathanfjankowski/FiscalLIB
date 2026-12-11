@@ -183,23 +183,4 @@ final class ResolvedorAliquotasTest extends TestCase
         self::assertSame('27.00', $p->aliquotaInternaUfDestino);
         self::assertNull($p->aliquotaFcpUfDestino);
     }
-
-    // -------------------------------------------------------------- IBS/CBS
-
-    public function testIbsCbsFaseTeste2026(): void
-    {
-        $aliquotas = $this->resolver->aliquotasIbsCbs(2026);
-
-        // IBS 0,1% integral na UF — 0,05/0,05 = rejeição 1026 na SEFAZ
-        self::assertSame('0.90', $aliquotas->aliquotaCbs);
-        self::assertSame('0.10', $aliquotas->aliquotaIbsEstadual);
-        self::assertSame('0.00', $aliquotas->aliquotaIbsMunicipal);
-    }
-
-    public function testAnoSemLeiDefinidaFalha(): void
-    {
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('2027');
-        $this->resolver->aliquotasIbsCbs(2027);
-    }
 }

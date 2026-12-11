@@ -34,6 +34,7 @@ final class NfseBuilder
     private ?Emitente $prestador = null;
     private ?string $informacoesComplementares = null;
     private ?string $codigoPaisResultado = null;
+    private ?int $regimeApuracaoSn = null;
 
     /** Obrigatório a partir de 01/08/2026 (NT 003-009) — R-NFS006. */
     public const IBSCBS_OBRIGATORIO_DESDE = '2026-08-01';
@@ -68,6 +69,14 @@ final class NfseBuilder
     public function tipoEmissor(int $tipoEmissor): self
     {
         $this->tipoEmissor = $tipoEmissor;
+
+        return $this;
+    }
+
+    /** regApTribSN (NT 009): 1 SN, 2 CBS pelo SN e ISSQN fora, 3 federais e ISSQN fora. */
+    public function regimeApuracaoSn(int $regime): self
+    {
+        $this->regimeApuracaoSn = $regime;
 
         return $this;
     }
@@ -131,6 +140,39 @@ final class NfseBuilder
 
     public function build(): NfseDocumento
     {
+        $erros = $this->validar();
+
+        if ($erros !== []) {
+            throw new ValidationException('DPS inválida.', $erros);
+        }
+
+
+        \assert($this->tomador !== null && $this->servico !== null && $this->tributos !== null);
+
+        return new NfseDocumento(
+            ambiente: $this->ambiente,
+            serie: $this->serie,
+            tomador: $this->tomador,
+            servico: $this->servico,
+            tributos: $this->tributos,
+            ibsCbs: $this->ibsCbs,
+            dataCompetencia: $this->dataCompetencia,
+            tipoEmissor: $this->tipoEmissor,
+            codigoMunicipioEmissor: $this->codigoMunicipioEmissor,
+            prestador: $this->prestador,
+            informacoesComplementares: $this->informacoesComplementares,
+            codigoPaisResultado: $this->codigoPaisResultado,
+            regimeApuracaoIbsCbsSn: $this->regimeApuracaoSn,
+        );
+    }
+
+    /**
+     * Regras de validação da DPS antes da emissão.
+     *
+     * @return array<string, list<string>>
+     */
+    private function validar(): array
+    {
         $erros = [];
 
         if ($this->serie < 1 || $this->serie > 99999) {
@@ -148,9 +190,9 @@ final class NfseBuilder
         if ($this->tomador === null) {
             $erros['tomador'][] = 'NFS-e exige tomador.';
         } else {
-            $digitos = preg_replace('/\D/', '', $this->tomador->cnpjCpf()) ?? '';
+            $digitos = preg_replace('/[^0-9A-Za-z]/', '', $this->tomador->cnpjCpf()) ?? '';
             if (! in_array(strlen($digitos), [11, 14], true)) {
-                $erros['tomador.cnpjCpf'][] = 'CNPJ/CPF do tomador inválido (esperado 11 ou 14 dígitos).';
+                $erros['tomador.cnpjCpf'][] = 'CNPJ/CPF do tomador inválido (esperado 11 ou 14 caracteres).';
             }
             $endereco = $this->tomador->endereco;
             if ($endereco !== null) {
@@ -222,25 +264,7 @@ final class NfseBuilder
             }
         }
 
-        if ($erros !== []) {
-            throw new ValidationException('DPS inválida.', $erros);
-        }
 
-        \assert($this->tomador !== null && $this->servico !== null && $this->tributos !== null);
-
-        return new NfseDocumento(
-            ambiente: $this->ambiente,
-            serie: $this->serie,
-            tomador: $this->tomador,
-            servico: $this->servico,
-            tributos: $this->tributos,
-            ibsCbs: $this->ibsCbs,
-            dataCompetencia: $this->dataCompetencia,
-            tipoEmissor: $this->tipoEmissor,
-            codigoMunicipioEmissor: $this->codigoMunicipioEmissor,
-            prestador: $this->prestador,
-            informacoesComplementares: $this->informacoesComplementares,
-            codigoPaisResultado: $this->codigoPaisResultado,
-        );
+        return $erros;
     }
 }

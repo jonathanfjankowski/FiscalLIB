@@ -9,9 +9,8 @@ use FiscalLib\Exceptions\InvalidValueException;
 /**
  * CNPJ com validação de dígito verificador.
  * Aceita o formato numérico clássico (14 dígitos) e o formato alfanumérico
- * da NT 009/2026 (14 posições [0-9A-Z], vigente a partir de jul/2026) —
- * no alfanumérico valida apenas o charset (algoritmo de DV ainda não
- * definido em implementação amplamente acordada).
+ * (IN RFB 2229/2024 / NT 009/2026: 12 posições [0-9A-Z] + 2 DVs [0-9],
+ * cálculo módulo 11 usando valor ASCII - 48).
  */
 final class Cnpj implements \Stringable
 {
@@ -29,22 +28,22 @@ final class Cnpj implements \Stringable
             throw InvalidValueException::campo('cnpj', $valor, 'vazio.');
         }
 
-        if (ctype_digit($limpo)) {
-            if (strlen($limpo) !== 14) {
-                throw InvalidValueException::campo('cnpj', $valor, 'CNPJ numérico deve ter 14 dígitos.');
-            }
-            if (!self::dvNumericoValido($limpo)) {
-                throw InvalidValueException::campo('cnpj', $valor, 'dígito verificador inválido.');
-            }
-
-            return new self($limpo, false);
+        $ehNumerico = ctype_digit($limpo);
+        if (!preg_match('/^[0-9A-Z]{12}\d{2}$/', $limpo)) {
+            throw InvalidValueException::campo(
+                'cnpj',
+                $valor,
+                $ehNumerico
+                    ? 'CNPJ numérico deve ter 14 dígitos.'
+                    : 'CNPJ alfanumérico deve ter 12 posições [0-9A-Z] seguidas de 2 dígitos verificadores [0-9].',
+            );
         }
 
-        if (strlen($limpo) !== 14 || !preg_match('/^[0-9A-Z]{14}$/', $limpo)) {
-            throw InvalidValueException::campo('cnpj', $valor, 'CNPJ alfanumérico deve ter 14 posições [0-9A-Z] (NT 009/2026).');
+        if (!self::dvValido($limpo)) {
+            throw InvalidValueException::campo('cnpj', $valor, 'dígito verificador inválido.');
         }
 
-        return new self($limpo, true);
+        return new self($limpo, !$ehNumerico);
     }
 
     /** Valida sem lançar. */
@@ -59,9 +58,9 @@ final class Cnpj implements \Stringable
         }
     }
 
-    private static function dvNumericoValido(string $cnpj): bool
+    private static function dvValido(string $cnpj): bool
     {
-        if (preg_match('/^(\d)\1{13}$/', $cnpj)) {
+        if (preg_match('/^(.)\1{13}$/', $cnpj)) {
             return false;
         }
 
@@ -69,8 +68,8 @@ final class Cnpj implements \Stringable
             // Pesos: 12 posições → 5..2; 13 posições → 6..2 (reiniciando em 9)
             $peso = strlen($base) === 13 ? 6 : 5;
             $soma = 0;
-            foreach (str_split($base) as $digito) {
-                $soma += ((int) $digito) * $peso;
+            foreach (str_split($base) as $caractere) {
+                $soma += (ord($caractere) - 48) * $peso;
                 $peso = $peso === 2 ? 9 : $peso - 1;
             }
             $resto = $soma % 11;

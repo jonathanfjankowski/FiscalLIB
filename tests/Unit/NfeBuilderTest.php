@@ -315,8 +315,8 @@ final class NfeBuilderTest extends TestCase
             $this->documentoBase()->addItem($this->item(tributos: $semIbsCbs))->build();
             self::fail('Item regime normal sem IBS/CBS após 03/08/2026 deveria falhar.');
         } catch (ValidationException $e) {
-            self::assertArrayHasKey('itens[0].impostosV2.ibsCbs', $e->erros());
-            self::assertStringContainsString('2026-08-03', $e->erros()['itens[0].impostosV2.ibsCbs'][0]);
+            self::assertArrayHasKey('itens[0].impostos.ibsCbs', $e->erros());
+            self::assertStringContainsString('2026-08-03', $e->erros()['itens[0].impostos.ibsCbs'][0]);
         }
     }
 
@@ -393,7 +393,7 @@ final class NfeBuilderTest extends TestCase
                 ->build();
             self::fail('Item Simples Nacional sem IBS/CBS após 04/01/2027 deveria falhar.');
         } catch (ValidationException $e) {
-            self::assertStringContainsString('2027-01-04', $e->erros()['itens[0].impostosV2.ibsCbs'][0]);
+            self::assertStringContainsString('2027-01-04', $e->erros()['itens[0].impostos.ibsCbs'][0]);
         }
     }
 }

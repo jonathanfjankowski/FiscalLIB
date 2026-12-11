@@ -10,6 +10,10 @@ namespace FiscalLib\Documento;
  */
 final class IbsCbsDps
 {
+    /**
+     * @param  array<string, mixed>|null  $gTribSN       Grupo Simples Nacional (NT 009)
+     * @param  array<string, mixed>|null  $gIbsCbsAjuste Ajustes de IBS/CBS (NT 009)
+     */
     public function __construct(
         public readonly string $codigoIndicadorOperacao, // cIndOp — 6 dígitos (SEPEC)
         public readonly string $cstIbsCbs,               // 3 dígitos
@@ -20,6 +24,10 @@ final class IbsCbsDps
         public readonly ?int $tipoOperacaoGov = null,    // tpOper 1–5 (ente governamental)
         public readonly ?int $tipoEnteGovernamental = null, // tpEnteGov 1–4
         public readonly ?string $codigoCreditoPresumido = null, // 2 dígitos
+        public readonly ?array $gTribSN = null,          // NT 009 — Simples Nacional
+        public readonly ?string $valorAjusteBc = null,   // vAjusteBC (NT 009)
+        public readonly ?array $gIbsCbsAjuste = null,    // gIBSCBSAjuste (NT 009)
+        public readonly ?array $imovel = null,          // grupo imóvel (locação/imobiliária)
     ) {
     }
 }
