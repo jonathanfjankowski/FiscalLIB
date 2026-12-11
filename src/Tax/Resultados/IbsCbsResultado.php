@@ -32,6 +32,7 @@ final class IbsCbsResultado
         public readonly ?string $valorDiferidoIbs = null,
         public readonly ?string $cstCreditoPresumido = null,
         public readonly ?string $valorCreditoPresumido = null,
+        public readonly ?GTribRegularResultado $gTribRegular = null,
     ) {
     }
 

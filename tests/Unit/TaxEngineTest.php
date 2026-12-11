@@ -13,6 +13,7 @@ use FiscalLib\Common\Enums\OrigemMercadoria;
 use FiscalLib\Exceptions\MissingFieldException;
 use FiscalLib\Exceptions\TaxInconsistencyException;
 use FiscalLib\Exceptions\ValidationException;
+use FiscalLib\Tax\Contextos\GTribRegularEntrada;
 use FiscalLib\Tax\Contextos\IbsCbsEntrada;
 use FiscalLib\Tax\Contextos\IsEntrada;
 use FiscalLib\Tax\Contextos\NfeTaxContext;
@@ -341,6 +342,24 @@ final class TaxEngineTest extends TestCase
         self::assertSame('1.00', $r->ibsCbs->valorCbs);
         self::assertSame('9.00', $r->ibsCbs->totalIbs());
         self::assertSame('0.00', $r->totalIs());
+    }
+
+    public function testIbsCbsComTributacaoRegular(): void
+    {
+        $r = $this->engine->calcularNfe(
+            $this->contexto()->icms(OrigemMercadoria::Nacional, CstIcms::TributadaIntegralmente, aliquota: 18)
+                ->ibsCbs(
+                    IbsCbsEntrada::criar('000', '000001', aliquotaIbsEstadual: 0.05, aliquotaCbs: 8.8)
+                        ->comTributacaoRegular(GTribRegularEntrada::criar('000', '000001', 0.10, 0.05, 9.0))
+                )
+        );
+
+        $regular = $r->ibsCbs->gTribRegular;
+        self::assertNotNull($regular);
+        self::assertSame('000', $regular->cstReg);
+        self::assertSame('1.00', $regular->vTribRegIBSUF);   // 1000 × 0,10%
+        self::assertSame('0.50', $regular->vTribRegIBSMun); // 1000 × 0,05%
+        self::assertSame('90.00', $regular->vTribRegCBS);   // 1000 × 9,00%
     }
 
     public function testIsPorQuantidade(): void

@@ -17,6 +17,7 @@ use FiscalLib\Exceptions\ValidationException;
 use FiscalLib\Tax\Contextos\NfeTaxContext;
 use FiscalLib\Tax\Contextos\NfseTaxContext;
 use FiscalLib\Tax\Resultados\DifalResultado;
+use FiscalLib\Tax\Resultados\GTribRegularResultado;
 use FiscalLib\Tax\Resultados\IbsCbsResultado;
 use FiscalLib\Tax\Resultados\IcmsResultado;
 use FiscalLib\Tax\Resultados\IcmsStResultado;
@@ -766,6 +767,18 @@ final class TaxEngine implements TaxEngineInterface
 
         $base = $ctx->basePropria();
 
+        $regular = $entrada->tributacaoRegular;
+        $gTribRegular = $regular === null ? null : new GTribRegularResultado(
+            cstReg: $regular->cstReg,
+            cClassTribReg: $regular->cClassTribReg,
+            pAliqEfetRegIBSUF: $regular->aliquotaIbsEstadual,
+            vTribRegIBSUF: $regular->aliquotaIbsEstadual === null ? null : Matematica::percentualDe($base, $regular->aliquotaIbsEstadual),
+            pAliqEfetRegIBSMun: $regular->aliquotaIbsMunicipal,
+            vTribRegIBSMun: $regular->aliquotaIbsMunicipal === null ? null : Matematica::percentualDe($base, $regular->aliquotaIbsMunicipal),
+            pAliqEfetRegCBS: $regular->aliquotaCbs,
+            vTribRegCBS: $regular->aliquotaCbs === null ? null : Matematica::percentualDe($base, $regular->aliquotaCbs),
+        );
+
         return new IbsCbsResultado(
             cstIbsCbs: $entrada->cstIbsCbs,
             cClassTrib: $entrada->cClassTrib,
@@ -779,6 +792,7 @@ final class TaxEngine implements TaxEngineInterface
             aliquotaIbsMunicipal: $entrada->aliquotaIbsMunicipal,
             percentualReducaoIbsMunicipal: $entrada->percentualReducaoIbsMunicipal,
             valorIbsMunicipal: $this->valorComReducao($base, $entrada->aliquotaIbsMunicipal, $entrada->percentualReducaoIbsMunicipal),
+            gTribRegular: $gTribRegular,
         );
     }
 

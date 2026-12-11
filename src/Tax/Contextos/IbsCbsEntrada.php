@@ -14,6 +14,7 @@ final class IbsCbsEntrada
     public ?string $percentualReducaoCbs = null;
     public ?string $percentualReducaoIbsEstadual = null;
     public ?string $percentualReducaoIbsMunicipal = null;
+    public ?GTribRegularEntrada $tributacaoRegular = null;
 
     private function __construct(
         public readonly string $cstIbsCbs,
@@ -57,6 +58,13 @@ final class IbsCbsEntrada
     public function comReducaoIbsMunicipal(string|int|float $percentual): self
     {
         $this->percentualReducaoIbsMunicipal = \FiscalLib\Common\Matematica::normalizar($percentual);
+
+        return $this;
+    }
+
+    public function comTributacaoRegular(GTribRegularEntrada $entrada): self
+    {
+        $this->tributacaoRegular = $entrada;
 
         return $this;
     }
