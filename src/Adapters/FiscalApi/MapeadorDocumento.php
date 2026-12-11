@@ -184,6 +184,10 @@ final class MapeadorDocumento
             $request['ibscbs'] = $ibscbs;
         }
 
+        if ($documento->regimeApuracaoIbsCbsSn !== null) {
+            $request['regimeApuracaoIbsCbsSn'] = $documento->regimeApuracaoIbsCbsSn;
+        }
+
         if ($documento->informacoesComplementares !== null) {
             $request['informacoesComplementares'] = $documento->informacoesComplementares;
         }

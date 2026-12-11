@@ -164,6 +164,21 @@ final class MapeadorDocumentoTest extends TestCase
         self::assertStringNotContainsString('"valorTotal": "100"', (string) $json, 'decimais devem ser números JSON, não strings');
     }
 
+    public function testMapeadorNfseEnviaRegimeDeApuracaoDoSimples(): void
+    {
+        $documento = NfseBuilder::make()
+            ->tomador(new Tomador(Cnpj::criar('11444777000161')))
+            ->servico(new ServicoFiscal('010701', 'Desenvolvimento de software'))
+            ->tributos((new \FiscalLib\Tax\TaxEngine())->calcularNfse(NfseTaxContext::make()->servico(100)->iss(0)))
+            ->ibsCbs(new IbsCbsDps('000001', '101', '000001'))
+            ->regimeApuracaoSn(2)
+            ->build();
+
+        $payload = $this->mapeador->paraNfseDps($documento);
+
+        self::assertSame(2, $payload['regimeApuracaoIbsCbsSn']);
+    }
+
     public function testGoldenJsonNfseDps(): void
     {
         $documento = NfseBuilder::make()

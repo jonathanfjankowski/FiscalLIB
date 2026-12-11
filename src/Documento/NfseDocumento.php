@@ -26,6 +26,7 @@ final class NfseDocumento
         public readonly ?Emitente $prestador = null,
         public readonly ?string $informacoesComplementares = null,
         public readonly ?string $codigoPaisResultado = null, // cPaisResult — R-NFS014 (exportação, ISO 3166-1 numérico)
+        public readonly ?int $regimeApuracaoIbsCbsSn = null, // regApTribSN (NT 009) — Simples ME/EPP
     ) {
     }
 }

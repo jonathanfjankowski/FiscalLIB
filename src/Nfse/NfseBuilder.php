@@ -34,6 +34,7 @@ final class NfseBuilder
     private ?Emitente $prestador = null;
     private ?string $informacoesComplementares = null;
     private ?string $codigoPaisResultado = null;
+    private ?int $regimeApuracaoSn = null;
 
     /** Obrigatório a partir de 01/08/2026 (NT 003-009) — R-NFS006. */
     public const IBSCBS_OBRIGATORIO_DESDE = '2026-08-01';
@@ -68,6 +69,14 @@ final class NfseBuilder
     public function tipoEmissor(int $tipoEmissor): self
     {
         $this->tipoEmissor = $tipoEmissor;
+
+        return $this;
+    }
+
+    /** regApTribSN (NT 009): 1 SN, 2 CBS pelo SN e ISSQN fora, 3 federais e ISSQN fora. */
+    public function regimeApuracaoSn(int $regime): self
+    {
+        $this->regimeApuracaoSn = $regime;
 
         return $this;
     }
@@ -241,6 +250,7 @@ final class NfseBuilder
             prestador: $this->prestador,
             informacoesComplementares: $this->informacoesComplementares,
             codigoPaisResultado: $this->codigoPaisResultado,
+            regimeApuracaoIbsCbsSn: $this->regimeApuracaoSn,
         );
     }
 }
